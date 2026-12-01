@@ -1,0 +1,5 @@
+nom,categorie,marque,modele,numero_serie,annee,etat,notes
+Tracteur John Deere,Tracteur,John Deere,6110M,JD-6110-2021,2021,en_service,Révision faite en avril
+Remorque Baselier,Remorque,Baselier,BT-12,BAS-4452,2019,en_service,
+Moissonneuse Claas,Moissonneuse,Claas,Tucano 440,CL-8871,2018,maintenance,Fuite hydraulique à surveiller
+Pulvérisateur Amazone,Pulvérisateur,Amazone,UF 1501,AM-1024,2020,panne,Pompe à remplacer

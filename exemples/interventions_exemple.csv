@@ -1,0 +1,5 @@
+materiel_nom,date,type,description,cout,technicien,statut
+Tracteur John Deere,2025-03-14,revision,Révision des 500 heures + filtres,450.00,Garage Dupont,fait
+Tracteur John Deere,2025-09-02,controle,Contrôle sécurité annuel,,Contrôle technique Sud,fait
+Moissonneuse Claas,2025-10-20,reparation,Fuite hydraulique sur vérin de levage,180.50,Moi-même,en_cours
+Pulvérisateur Amazone,2025-11-05,reparation,Pompe de pulvérisation HS,0,,a_faire

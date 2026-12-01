@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e5aa8">
+  <title>Gestion de parc matériel</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header class="barre">
+    <div class="barre-titre">
+      <img src="/icons/icon-192.png" alt="" class="logo">
+      <h1>Parc &amp; Interventions</h1>
+    </div>
+    <button id="btn-installer" class="btn-fantome cache">Installer l'app</button>
+  </header>
+
+  <nav class="onglets">
+    <button class="onglet actif" data-vue="liste">Matériel</button>
+    <button class="onglet" data-vue="interventions">Interventions</button>
+    <button class="onglet" data-vue="import">Import / Export</button>
+  </nav>
+
+  <main>
+
+    <!-- ============ VUE : LISTE DU MATERIEL ============ -->
+    <section id="vue-liste" class="vue">
+      <div class="outils">
+        <input type="search" id="recherche" placeholder="Rechercher (nom, marque, n° série…)">
+        <div class="filtre-ligne">
+          <select id="filtre-etat">
+            <option value="">Tous les états</option>
+          </select>
+          <button id="btn-nouveau-materiel" class="btn-primaire">+ Ajouter un engin</button>
+        </div>
+      </div>
+      <div id="liste-materiel" class="cartes"></div>
+      <p id="liste-vide" class="vide cache">Aucun matériel pour le moment. Cliquez sur « Ajouter un engin » pour commencer.</p>
+    </section>
+
+    <!-- ============ VUE : DETAIL D'UN MATERIEL ============ -->
+    <section id="vue-detail" class="vue cache">
+      <button class="btn-retour" id="btn-retour-liste">← Retour à la liste</button>
+      <div id="detail-carte"></div>
+      <div class="section-titre">
+        <h2>Interventions</h2>
+        <button id="btn-nouvelle-intervention" class="btn-primaire">+ Nouvelle intervention</button>
+      </div>
+      <div id="liste-interventions-detail" class="lignes"></div>
+      <p id="detail-interventions-vide" class="vide cache">Aucune intervention enregistrée pour cet engin.</p>
+    </section>
+
+    <!-- ============ VUE : TOUTES LES INTERVENTIONS ============ -->
+    <section id="vue-interventions" class="vue cache">
+      <div class="outils">
+        <div class="filtre-ligne">
+          <select id="filtre-statut">
+            <option value="">Tous les statuts</option>
+          </select>
+        </div>
+      </div>
+      <div id="liste-interventions" class="lignes"></div>
+      <p id="interventions-vide" class="vide cache">Aucune intervention. Ouvrez un engin puis « + Nouvelle intervention ».</p>
+    </section>
+
+    <!-- ============ VUE : IMPORT / EXPORT ============ -->
+    <section id="vue-import" class="vue cache">
+      <div class="carte-info">
+        <h2>Importer vos données (Access / Excel)</h2>
+        <ol>
+          <li>Dans Access ou Excel, exportez vos tableaux en <b>CSV</b> (fichier .csv).</li>
+          <li>La 1ʳᵉ ligne du fichier doit contenir les noms de colonnes.</li>
+          <li>Importez d'abord le <b>matériel</b>, puis les <b>interventions</b>.</li>
+        </ol>
+        <p><a href="/api/export/materiel.csv" target="_blank">Télécharger un exemple matériel</a> ·
+           <a href="/api/export/interventions.csv" target="_blank">Télécharger un exemple interventions</a></p>
+        <details>
+          <summary>Colonnes attendues</summary>
+          <p><b>Matériel :</b> nom (obligatoire), categorie, marque, modele, numero_serie, annee, etat, notes<br>
+             État possible : en_service, maintenance, panne, reforme (défaut : en_service)</p>
+          <p><b>Interventions :</b> materiel_nom (doit exister dans le matériel), date (obligatoire), type, description, cout, technicien, statut<br>
+             Type : revision, reparation, controle, autre · Statut : a_faire, en_cours, fait</p>
+        </details>
+      </div>
+
+      <div class="carte-info">
+        <h3>1. Importer le matériel</h3>
+        <input type="file" id="fichier-materiel" accept=".csv,text/csv">
+        <button id="btn-import-materiel" class="btn-primaire">Importer le matériel</button>
+        <pre id="resultat-import-materiel" class="resultat cache"></pre>
+      </div>
+
+      <div class="carte-info">
+        <h3>2. Importer les interventions</h3>
+        <input type="file" id="fichier-interventions" accept=".csv,text/csv">
+        <button id="btn-import-interventions" class="btn-primaire">Importer les interventions</button>
+        <pre id="resultat-import-interventions" class="resultat cache"></pre>
+      </div>
+
+      <div class="carte-info">
+        <h3>Exporter (sauvegarde)</h3>
+        <div class="filtre-ligne">
+          <a class="btn btn-secondaire" href="/api/export/materiel.csv">Exporter le matériel (CSV)</a>
+          <a class="btn btn-secondaire" href="/api/export/interventions.csv">Exporter les interventions (CSV)</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FORMULAIRE MATERIEL (fenêtre) ============ -->
+  <dialog id="dialog-materiel">
+    <form id="form-materiel" method="dialog" onsubmit="return false">
+      <h2 id="titre-form-materiel">Ajouter un engin</h2>
+      <label>Nom * <input name="nom" required placeholder="ex. Tracteur John Deere"></label>
+      <label>Catégorie <input name="categorie" placeholder="ex. Tracteur, Remorque…"></label>
+      <label>Marque <input name="marque"></label>
+      <label>Modèle <input name="modele"></label>
+      <label>N° de série <input name="numero_serie"></label>
+      <label>Année <input name="annee" inputmode="numeric"></label>
+      <label>État <select name="etat" id="form-etat"></select></label>
+      <label>Notes <textarea name="notes" rows="3"></textarea></label>
+      <p class="erreur cache" id="erreur-materiel"></p>
+      <div class="dialog-actions">
+        <button class="btn" type="button" id="btn-annuler-materiel">Annuler</button>
+        <button class="btn btn-primaire" id="btn-enregistrer-materiel">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ FORMULAIRE INTERVENTION (fenêtre) ============ -->
+  <dialog id="dialog-intervention">
+    <form id="form-intervention" method="dialog" onsubmit="return false">
+      <h2 id="titre-form-intervention">Nouvelle intervention</h2>
+      <label>Date * <input type="date" name="date" required></label>
+      <label>Type <select name="type" id="form-type"></select></label>
+      <label>Statut <select name="statut" id="form-statut"></select></label>
+      <label>Description <textarea name="description" rows="3" placeholder="Travaux effectués ou à faire…"></textarea></label>
+      <label>Coût (€) <input name="cout" inputmode="decimal" placeholder="ex. 125.50"></label>
+      <label>Technicien <input name="technicien"></label>
+      <p class="erreur cache" id="erreur-intervention"></p>
+      <div class="dialog-actions">
+        <button class="btn" type="button" id="btn-annuler-intervention">Annuler</button>
+        <button class="btn btn-primaire" id="btn-enregistrer-intervention">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast cache"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
