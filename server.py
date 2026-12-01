@@ -17,6 +17,8 @@ import io
 import json
 import os
 import sqlite3
+import struct
+import zlib
 from datetime import datetime, timezone
 
 from flask import Flask, g, jsonify, request, send_from_directory
@@ -109,6 +111,67 @@ def init_db():
 
 def maintenant():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def generer_icone(chemin, taille):
+    """Crée l'icône de l'application (carré bleu arrondi + anneau blanc)
+    sans aucune dépendance, au premier démarrage du serveur."""
+    s = taille
+    marge = s // 8
+    rayon_coin = s // 6
+    rayon_anneau = int(s * 0.22)
+    epaisseur = max(4, s // 18)
+    bleu = (30, 90, 168, 255)
+    blanc = (255, 255, 255, 255)
+    transparent = (0, 0, 0, 0)
+
+    lignes = []
+    for y in range(s):
+        ligne = bytearray(b"\x00")
+        for x in range(s):
+            if not (marge <= x < s - marge and marge <= y < s - marge):
+                ligne += bytes(transparent)
+                continue
+            cx = min(x - marge, s - marge - 1 - x)
+            cy = min(y - marge, s - marge - 1 - y)
+            if cx < rayon_coin and cy < rayon_coin:
+                dx, dy = rayon_coin - cx, rayon_coin - cy
+                if dx * dx + dy * dy > rayon_coin * rayon_coin:
+                    ligne += bytes(transparent)
+                    continue
+            dx, dy = x - s / 2, y - s / 2
+            d = (dx * dx + dy * dy) ** 0.5
+            ligne += bytes(blanc if abs(d - rayon_anneau) <= epaisseur / 2 else bleu)
+        lignes.append(bytes(ligne))
+
+    brut = b"".join(lignes)
+
+    def morceau(type_morceau, donnees):
+        return (
+            struct.pack(">I", len(donnees))
+            + type_morceau
+            + donnees
+            + struct.pack(">I", zlib.crc32(type_morceau + donnees) & 0xFFFFFFFF)
+        )
+
+    png = b"\x89PNG\r\n\x1a\n"
+    png += morceau(b"IHDR", struct.pack(">IIBBBBB", s, s, 8, 6, 0, 0, 0))
+    png += morceau(b"IDAT", zlib.compress(brut, 9))
+    png += morceau(b"IEND", b"")
+    with open(chemin, "wb") as f:
+        f.write(png)
+
+
+def generer_icones():
+    dossier = os.path.join(BASE_DIR, "static", "icons")
+    os.makedirs(dossier, exist_ok=True)
+    for taille in (192, 512):
+        chemin = os.path.join(dossier, f"icon-{taille}.png")
+        if not os.path.exists(chemin):
+            generer_icone(chemin, taille)
+    chemin = os.path.join(dossier, "icon-512-maskable.png")
+    if not os.path.exists(chemin):
+        generer_icone(chemin, 512)
 
 
 def ligne_vers_dict(row):
@@ -466,6 +529,7 @@ def accueil():
 
 if __name__ == "__main__":
     init_db()
+    generer_icones()
     print("=" * 60)
     print("Gestion de parc matériel")
     print(f"Base de données : {DB_PATH}")

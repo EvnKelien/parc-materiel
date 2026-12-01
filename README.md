@@ -11,6 +11,40 @@ remorques, machines…) et suivre les interventions faites sur chaque engin.
 
 ---
 
+## Aperçu de l'application
+
+**Liste du matériel (PC)** — recherche, filtre par état, badges colorés :
+
+![Liste du matériel](docs/captures/1-pc-liste-materiel.png)
+
+**Fiche d'un engin** avec ses interventions (date, type, coût, technicien, statut) :
+
+![Fiche engin](docs/captures/2-pc-detail-engin.png)
+
+**Formulaire d'ajout d'un engin :**
+
+![Formulaire engin](docs/captures/3-pc-formulaire-engin.png)
+
+**Formulaire d'une intervention :**
+
+![Formulaire intervention](docs/captures/4-pc-formulaire-intervention.png)
+
+**Historique de toutes les interventions :**
+
+![Interventions](docs/captures/5-pc-interventions.png)
+
+**Import / Export de vos données CSV :**
+
+![Import Export](docs/captures/6-pc-import-export.png)
+
+**Sur mobile** — même application, adaptée au petit écran :
+
+![Mobile liste](docs/captures/7-mobile-liste.png)
+
+![Mobile fiche](docs/captures/8-mobile-detail.png)
+
+---
+
 ## Comment ça marche (le principe)
 
 ```
@@ -180,6 +214,7 @@ parc-materiel/
 ├── requirements.txt     Dépendances à installer (flask)
 ├── config.example.json  Modèle de configuration (à copier en config.json)
 ├── static/              Les écrans de l'application (HTML/CSS/JS + PWA)
+│   └── icons/           Icônes de l'app (générées automatiquement au 1er démarrage)
 ├── exemples/            Fichiers CSV d'exemple pour l'import
 └── data/                Emplacement par défaut de la base (si pas de config)
 ```
